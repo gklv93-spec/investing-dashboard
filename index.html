@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Investing Dashboard</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="app.css">
+<script>window.DASH_MODE = 'static';</script>
+<script src="dashrt.js"></script>
+</head>
+<body>
+<div class="inv" lang="en" data-read lang-src="en">
+  <header class="inv-head" id="top">
+    <h1 class="inv-title">Investing Dashboard</h1>
+    <p class="inv-sub">Your Webull and IBKR accounts, a worldwide scored watchlist, an opportunity radar, rebalancing and super in one place. Your holdings update each weekday morning after the US close, when Claude saves them (ask Claude to refresh them any time), and prices at every run (or press Refresh now, which refreshes prices only). The radar scans twice each weekday, and research refreshes every Saturday. Scores come from fixed rules run on public data. They are general information, not personal financial advice.</p>
+  </header>
+
+  <nav class="inv-tabs" role="tablist" aria-label="Sections">
+    <button class="inv-tab" type="button" role="tab" data-tab="today" id="tab-today" aria-selected="true">Today</button>
+    <button class="inv-tab" type="button" role="tab" data-tab="radar" id="tab-radar" aria-selected="false">Radar</button>
+    <button class="inv-tab" type="button" role="tab" data-tab="scores" id="tab-scores" aria-selected="false">Stock scores</button>
+    <button class="inv-tab" type="button" role="tab" data-tab="portfolio" id="tab-portfolio" aria-selected="false">My portfolio</button>
+    <button class="inv-tab" type="button" role="tab" data-tab="rebalance" id="tab-rebalance" aria-selected="false">Rebalance</button>
+    <button class="inv-tab" type="button" role="tab" data-tab="sim" id="tab-sim" aria-selected="false">Simulator</button>
+    <button class="inv-tab" type="button" role="tab" data-tab="news" id="tab-news" aria-selected="false">Market news</button>
+    <button class="inv-tab" type="button" role="tab" data-tab="money" id="tab-money" aria-selected="false">Money plan</button>
+    <button class="inv-tab" type="button" role="tab" data-tab="super" id="tab-super" aria-selected="false">Super</button>
+    <button class="inv-tab" type="button" role="tab" data-tab="how" id="tab-how" aria-selected="false">How it works</button>
+  </nav>
+
+  <section id="today" class="inv-sec" role="tabpanel" aria-labelledby="tab-today">
+    <div class="kpis" id="today-kpis">
+      <div class="kpi"><span class="kpi-l">Portfolio value (IBKR + Webull)</span><span class="kpi-v dash-skeleton" data-draw="kTotal" data-source="summary" data-field="total_aud" data-row="0" data-fetchpriority="high">—</span></div>
+      <div class="kpi"><span class="kpi-l">Gain or loss so far</span><span class="kpi-v dash-skeleton" data-draw="kPl" data-source="summary" data-field="pl_aud" data-row="0">—</span></div>
+      <div class="kpi"><span class="kpi-l">In index funds (target <span data-draw="kCoreT" data-source="settings" data-field="core_pct" data-row="0">—</span>)</span><span class="kpi-v dash-skeleton" data-draw="kCore" data-source="summary" data-field="core_pct" data-row="0">—</span></div>
+      <div class="kpi"><span class="kpi-l">Biggest single share (limit <span data-draw="kBigLimit" data-source="settings" data-field="max_stock_pct" data-row="0">—</span>)</span><span class="kpi-v dash-skeleton" data-draw="kBig" data-source="summary" data-field="biggest_pct" data-row="0">—</span></div>
+    </div>
+
+    <div class="card wide brief" id="card-brief">
+      <div class="brief-top"><h2>Daily market brief</h2><span class="dir" data-draw="bDir" data-source="brief" data-field="direction" data-row="0">—</span></div>
+      <p class="muted small" data-draw="bDate" data-source="brief" data-field="date" data-row="0">—</p>
+      <p class="lead" data-draw="bSummary" data-source="brief" data-field="summary" data-row="0">—</p>
+      <ul class="bul" data-draw="bPoints" data-source="brief"></ul>
+      <p class="foryou"><b>What it means for you: </b><span data-draw="bForYou" data-source="brief" data-field="for_you" data-row="0">—</span></p>
+    </div>
+    <div class="card wide" id="card-momentum">
+      <h2>Market direction and momentum</h2>
+      <p class="muted small">Each market is shown through a fund that tracks it (US-listed, in US$). Above its 50-day and 200-day averages means momentum is up; below both means a downtrend.</p>
+      <div class="tablewrap">
+        <table class="tbl" data-source="momentum" data-row-key="symbol">
+          <thead><tr><th data-field="market">Market</th><th data-field="day_chg" class="num">Today</th><th data-field="vs_ma50" class="num">vs 50-day</th><th data-field="vs_ma200" class="num">vs 200-day</th><th data-field="chg_1m" class="num hide-sm">1 month</th><th data-field="chg_3m" class="num hide-sm">3 months</th><th data-field="trend">Trend</th></tr></thead>
+          <tbody data-draw="momRows"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card wide" id="card-levels">
+      <h2>Market levels: bull and bear lines</h2>
+      <p data-draw="regimeLead" data-source="regime">—</p>
+      <div class="tablewrap">
+        <table class="tbl" data-source="levels" data-row-key="symbol">
+          <thead><tr><th data-field="market">Market</th><th data-field="stage">Stage</th><th data-field="price" class="num">Price</th><th data-field="from_high" class="num">From high</th><th data-field="bear_line" class="num">Bear market at</th><th data-field="next_name" class="hide-sm">Next line below</th></tr></thead>
+          <tbody data-draw="levelRows"></tbody>
+        </table>
+      </div>
+      <div data-draw="levelDetail" data-source="levels">—</div>
+      <p class="muted small">Tap a market to see all its lines. Prices are each fund's own price in US$ (SPY is about a tenth of the S&amp;P 500 index). Correction: 10% below the 52-week high. Bear market: 20% below it. Rally line: 20% above the 52-week low, the usual sign that a new bull market has begun. Uptrend: above both the 50- and 200-day averages; downtrend: below both. These lines describe the market; they can't predict it.</p>
+    </div>
+    <div class="card wide" id="card-conditions">
+      <h2>Market conditions</h2>
+      <p data-draw="condLead" data-source="conditions">—</p>
+      <div class="tablewrap">
+        <table class="tbl" data-source="conditions" data-row-key="key">
+          <thead><tr><th data-field="name">Gauge and reading</th><th data-field="value" class="num">Now</th><th data-field="chg_1m" class="num">1 month</th></tr></thead>
+          <tbody data-draw="condRows"></tbody>
+        </table>
+      </div>
+      <p class="muted small">From Yahoo Finance daily closes at each morning run. Each reading follows a fixed rule (for example, the fear gauge above 20 counts as nervous), and the mood is the balance of calm against stress. These describe today and can't predict the market: the plan stays the same, invest every fortnight.</p>
+    </div>
+
+    <div class="grid2">
+      <div class="card" id="card-plan">
+        <h2>What to buy this fortnight</h2>
+        <p class="lead" data-draw="planLead" data-source="plan">—</p>
+        <div class="tablewrap">
+          <table class="tbl" data-source="plan" data-row-key="step">
+            <thead><tr><th data-field="step">#</th><th data-field="action">Action</th><th data-field="ticker">Share</th><th data-field="amount_aud" class="num">Amount</th><th data-field="via" class="hide-sm">Buy in</th><th data-field="note">Why</th></tr></thead>
+            <tbody data-draw="planRows"></tbody>
+          </table>
+        </div>
+        <p class="muted small">Index funds in Webull’s DIY portfolio; single shares in Webull or IBKR (IBKR only where shown), any day that fortnight. To change the amount or your limits, open My portfolio.</p>
+      </div>
+
+      <div class="card" id="card-alerts">
+        <h2>Portfolio check</h2>
+        <ul class="alerts" data-draw="alertList" data-source="alerts"></ul>
+        <button class="btn" type="button" data-goto="rebalance">Open the rebalance plan</button>
+      </div>
+
+      <div class="card" id="card-events">
+        <h2>Coming up</h2>
+        <p class="muted small">Results and dividend dates for what you hold and the top-rated shares (US dates for US shares), from Yahoo Finance each Saturday. Prices often jump or drop on results day.</p>
+        <ul class="plain" data-draw="eventList" data-source="events"></ul>
+      </div>
+
+      <div class="card" id="card-top">
+        <h2>Top-rated right now</h2>
+        <ul class="toplist" data-draw="topList" data-source="scores stocks"></ul>
+        <button class="btn btn-quiet" type="button" data-goto="scores">See all scores</button>
+      </div>
+
+      <div class="card" id="card-radar-mini">
+        <h2>On the radar</h2>
+        <p class="muted small">Sudden moves with news behind them, from markets worldwide. Speculative: at most 1% of your portfolio per idea.</p>
+        <ul class="toplist" data-draw="radarMini" data-source="ideas"></ul>
+        <button class="btn btn-quiet" type="button" data-goto="radar">Open the radar</button>
+      </div>
+
+      <div class="card" id="card-dips">
+        <h2>Dip watch</h2>
+        <p class="muted small">Quality shares (quality 7/10 or better, no bad news) trading at least 25% below their 52-week high. These are possible windows of opportunity, not automatic buys.</p>
+        <ul class="plain" data-draw="dipList" data-source="scores"></ul>
+      </div>
+
+      <div class="card" id="card-pulse">
+        <h2>This week in markets</h2>
+        <ul class="plain" data-draw="pulseList" data-source="news"></ul>
+        <button class="btn btn-quiet" type="button" data-goto="news">All market news</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="radar" class="inv-sec" role="tabpanel" aria-labelledby="tab-radar" hidden>
+    <div class="banner" data-draw="radarPause" data-source="regime" hidden></div>
+    <div class="card" id="radar-intro">
+      <h2>Opportunity radar</h2>
+      <p>Twice each weekday the radar scans markets worldwide for sudden price moves in companies worth over US$300M. It then looks for the reason in company announcements, news, and forums and social media (marked low-trust). Each idea gets a radar score and a verdict: <b>Research</b> (worth a closer look), <b>Watch</b> (wait for more proof) or <b>Avoid</b> (red flags).</p>
+      <div class="kpis" data-draw="rKpis" data-source="ideas">—</div>
+    </div>
+    <div class="controls">
+      <label>Show <select class="dash-select" id="f-rv" aria-label="Verdict"><option value="">All ideas</option><option value="Research">Research</option><option value="Watch">Watch</option><option value="Avoid">Avoid</option></select></label>
+    </div>
+    <div class="newsgrid" id="radar-ideas" data-draw="ideaCards" data-source="ideas">—</div>
+
+    <div class="card" id="signals-card">
+      <h2>US signals (from Yahoo Finance)</h2>
+      <p class="muted small">Big gains and unusual trading volume on US markets on the last trading day, kept to companies over US$300M and above US$2 a share. A move with no news behind it is a warning sign.</p>
+      <div class="tablewrap">
+        <table class="tbl" data-source="signals" data-row-key="symbol">
+          <thead><tr><th data-field="symbol">Share</th><th data-field="change_pct" class="num">Today</th><th data-field="rel_vol" class="num hide-sm">Volume vs normal</th><th data-field="mcap_usd_m" class="num hide-sm">Size</th><th data-field="signal">Signal</th><th>News</th></tr></thead>
+          <tbody data-draw="sigRows"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card" id="world-movers">
+      <h2>Biggest moves worldwide (from the last scan)</h2>
+      <p class="muted small" data-draw="gmWhen" data-source="gmovers">—</p>
+      <div class="tablewrap">
+        <table class="tbl" data-source="gmovers" data-row-key="ticker">
+          <thead><tr><th data-field="market">Market</th><th data-field="ticker">Share</th><th data-field="change_pct" class="num">Move</th><th data-field="usd_volume_m" class="num hide-sm">Traded a day</th><th data-field="news">Why it moved</th><th data-field="news_source" class="hide-sm">Source</th></tr></thead>
+          <tbody data-draw="gmRows"></tbody>
+        </table>
+      </div>
+      <p class="muted small">From Interactive Brokers screeners for Japan, Hong Kong, mainland China (Shanghai, Shenzhen and STAR), Korea, Taiwan, India, Singapore, Australia, the UK and Europe, plus the US.</p>
+    </div>
+
+    <div class="grid2">
+      <div class="card" id="radar-rules">
+        <h2>Rules for radar ideas</h2>
+        <ul class="bul">
+          <li>Radar ideas are speculative. Together they stay at or under your radar limit (5% to start; change it in Settings), with no more than 1% in any one idea.</li>
+          <li>Never buy on the day of a big jump. Wait 2–3 days for the price to settle, then check that the news still holds.</li>
+          <li>Only consider ideas marked Research, and read the source yourself first.</li>
+          <li>Decide your exit before you buy: sell if it falls 25% below your price or the news turns out to be wrong. If it doubles, sell half and let the rest run.</li>
+          <li>A big drop on bad news (fraud, a failed trial, a lost contract) is a warning, not a bargain.</li>
+        </ul>
+      </div>
+      <div class="card" id="radar-where">
+        <h2>Where the radar looks</h2>
+        <ul class="bul">
+          <li>Yahoo Finance: the US gainers, losers and unusual-volume lists, and the biggest moves among companies worth over about US$1B on each of 17 markets in Asia and Europe.</li>
+          <li>Twice-daily scans each weekday: after the US close (about 8:45 to 10am Sydney time) and after the Asian close (about 7:50pm in summer, 6:50pm in winter).</li>
+          <li>Google News headlines for every big move, so you can see the news behind it.</li>
+          <li>Forum and social-media sources are always marked low-trust. Buzz alone never earns Research.</li>
+          <li>Companies under US$300M and penny stocks are left out, because they are easy targets for pump-and-dump schemes.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="scores" class="inv-sec" role="tabpanel" aria-labelledby="tab-scores" hidden>
+    <div class="controls">
+      <label>Market <select class="dash-select" data-draw="mktSel" aria-label="Market" data-source="scores"></select></label>
+      <label>Sector <select class="dash-select" data-draw="sectorSel" aria-label="Sector" data-source="scores"></select></label>
+      <label>Sort by <select class="dash-select" id="f-sort" aria-label="Sort by"><option value="score">Overall score</option><option value="quality">Quality</option><option value="value">Value</option><option value="momentum">Momentum</option><option value="upside">Analyst upside</option><option value="fall">Biggest fall from high</option></select></label>
+    </div>
+    <p class="muted small">Scores run from 0 to 100: 75+ top rated, 60–74 good, 45–59 neutral, under 45 weak. Tap a row to see why a share is a buy and what could go wrong. Q, G, V, M, N and R are each out of 10.</p>
+    <div class="tablewrap" id="scores-table">
+      <table class="tbl" data-source="scores" data-row-key="ticker">
+        <thead><tr><th>#</th><th data-field="ticker">Share</th><th data-field="market" class="hide-sm">Market</th><th data-field="buy_via" class="hide-sm">Buy in</th><th data-field="score">Score</th><th data-field="quality" class="num hide-sm" title="Quality">Q</th><th data-field="growth" class="num hide-sm" title="Growth">G</th><th data-field="value" class="num hide-sm" title="Value">V</th><th data-field="momentum" class="num hide-sm" title="Momentum">M</th><th data-field="news" class="num hide-sm" title="News and analysts">N</th><th data-field="risk" class="num hide-sm" title="Risk">R</th><th data-field="price" class="num">Price</th><th data-field="chg_52w" class="num">1 yr</th><th data-field="fwd_pe" class="num hide-sm">Fwd P/E</th><th data-field="upside" class="num hide-sm">Upside</th></tr></thead>
+        <tbody data-draw="scoreRows"></tbody>
+      </table>
+    </div>
+    <div class="card" id="stock-detail" data-draw="detail" data-source="scores stocks">—</div>
+    <p class="muted small">The watchlist covers the US, Europe, Japan, Taiwan, India, Latin America, Australia and Hong Kong, plus the shares you own. Every Saturday the research refresh adds strong companies from each major market, including mainland China, Japan, Korea, Europe, the UK, Canada and India. Shares marked IBKR can only be bought in Interactive Brokers; the rest in either account.</p>
+  </section>
+
+  <section id="portfolio" class="inv-sec" role="tabpanel" aria-labelledby="tab-portfolio" hidden>
+    <div class="kpis">
+      <div class="kpi"><span class="kpi-l">Portfolio value</span><span class="kpi-v dash-skeleton" data-draw="pTotal" data-source="summary" data-field="total_aud" data-row="0">—</span></div>
+      <div class="kpi"><span class="kpi-l">In IBKR</span><span class="kpi-v dash-skeleton" data-draw="kBoth" data-source="combined" data-field="ibkr_aud" data-row="0">—</span></div>
+      <div class="kpi"><span class="kpi-l">Cash (both accounts)</span><span class="kpi-v dash-skeleton" data-draw="pCash" data-source="summary" data-field="cash_aud" data-row="0">—</span></div>
+      <div class="kpi"><span class="kpi-l">In chip companies (limit in settings)</span><span class="kpi-v dash-skeleton" data-draw="kChips" data-source="chips">—</span></div>
+      <div class="kpi"><span class="kpi-l">Gain or loss</span><span class="kpi-v dash-skeleton" data-draw="pPl" data-source="summary" data-field="pl_aud" data-row="0">—</span></div>
+      <div class="kpi"><span class="kpi-l">Holdings</span><span class="kpi-v dash-skeleton" data-draw="pN" data-source="summary" data-field="n_holdings" data-row="0">—</span></div>
+      <div class="kpi"><span class="kpi-l">A$1 buys (live)</span><span class="kpi-v dash-skeleton" data-draw="pFx" data-source="summary" data-field="usd_per_aud" data-row="0">—</span></div>
+    </div>
+    <div class="grid2">
+      <div class="card" id="mix">
+        <h2>Mix against your targets</h2>
+        <div class="chart" data-draw="mixChart" data-source="summary"></div>
+        <p class="muted small">The solid line on each bar marks your target; the dashed line marks the limit for any one share.</p>
+      </div>
+      <div class="card" id="sectors-card">
+        <h2>By sector</h2>
+        <div class="chart" data-draw="sectorChart" data-source="sectors settings"></div>
+        <p class="muted small">Red bars are over your sector limit. SMH counts as Technology.</p>
+      </div>
+    </div>
+    <div class="card" id="holdings-card">
+      <h2>Your holdings (live, IBKR and Webull)</h2>
+      <div class="tablewrap">
+        <table class="tbl" data-source="holdings" data-row-key="symbol">
+          <thead><tr><th data-field="symbol">Holding</th><th data-field="kind" class="hide-sm">Type</th><th data-field="units" class="num hide-sm">Units</th><th data-field="price" class="num hide-sm">Price</th><th data-field="value_aud" class="num">Value</th><th data-field="weight" class="num">Weight</th><th data-field="pl_aud" class="num">Gain/loss</th><th data-field="day_chg" class="num hide-sm">Today</th><th data-field="score">Score</th></tr></thead>
+          <tbody data-draw="holdRows"></tbody>
+        </table>
+      </div>
+      <p class="muted small">Both accounts count as one portfolio; each holding shows which account it’s in. Positions bought in several lots are combined. Values in A$ use the exchange rate implied by your Webull balance and the saved rates.</p>
+    </div>
+    <div class="card" id="perf-card">
+      <h2>Your shares against the world index</h2>
+      <p data-draw="perfLead" data-source="perf">—</p>
+      <div class="tablewrap">
+        <table class="tbl" data-source="perf" data-row-key="id">
+          <thead><tr><th data-field="to">Week</th><th data-field="mine" class="num">Yours</th><th data-field="bench" class="num">Index</th><th data-field="diff" class="num">Gap</th></tr></thead>
+          <tbody data-draw="perfRows"></tbody>
+        </table>
+      </div>
+      <p class="muted small">Each Saturday, last week's holdings (Webull and IBKR) are priced at this week's prices in A$, so deposits, buys and sells don't count as gains. The yardstick is VT, a fund of about 9,000 companies worldwide, over the same days. Dividends are left out of both. This answers the strategy's yearly question: are the single shares beating the index?</p>
+    </div>
+    <div class="card" id="ibkr-card">
+      <h2>Your IBKR account (live)</h2>
+      <div class="kpis" data-draw="ibKpis" data-source="ibsum">—</div>
+      <div class="tablewrap">
+        <table class="tbl" data-source="ibhold" data-row-key="symbol">
+          <thead><tr><th data-field="symbol">Holding</th><th data-field="units" class="num hide-sm">Units</th><th data-field="price" class="num">Price</th><th data-field="value_aud" class="num">Value</th><th data-field="pl_aud" class="num">Gain/loss</th><th data-field="pl_pct" class="num hide-sm">Gain/loss %</th></tr></thead>
+          <tbody data-draw="ibRows"></tbody>
+        </table>
+      </div>
+      <p class="muted small">IBKR is for single shares: any you choose to buy here, and the only way into markets Webull doesn't offer (Europe, the UK, Japan, Korea, Taiwan, India, Canada and more). Your index funds and rebalancing stay in Webull. IBKR holdings count together with Webull's in every plan.</p>
+    </div>
+    <div class="card" id="settings-card">
+      <h2>Your plan settings</h2>
+      <form id="prefs-form" class="form">
+        <label>Invest each fortnight (A$) <input id="f-amt" type="number" min="0" step="10" inputmode="decimal"></label>
+        <label>Target in index funds (%) <input id="f-core" type="number" min="0" max="100" step="5"></label>
+        <label>Limit for one share (%) <input id="f-stock" type="number" min="1" max="100" step="1"></label>
+        <label>Limit for one sector (%) <input id="f-sector" type="number" min="5" max="100" step="5"></label>
+        <label>Limit for chip companies, counting what’s inside funds (%) <input id="f-chip" type="number" min="0" max="100" step="1"></label>
+        <label>Limit for radar ideas (% of portfolio) <input id="f-radar" type="number" min="0" max="20" step="1"></label>
+        <label>Your tax rate, incl. Medicare levy (%) <input id="f-tax" type="number" min="0" max="50" step="0.5" inputmode="decimal"></label>
+        <label>Home-loan interest rate (%, optional) <input id="f-loan" type="number" min="0" max="20" step="0.01" inputmode="decimal"></label>
+        <label>Core index fund for new money <input id="f-etf" type="text" maxlength="10"></label>
+        <label>Super balance (A$, for fee estimates) <input id="f-super" type="number" min="0" step="1000" inputmode="decimal"></label>
+        <button class="btn" type="submit">Save settings</button>
+      </form>
+      <p id="prefs-ok" class="ok" hidden>Saved. The plan has been recalculated.</p>
+      <p id="prefs-err" class="err" hidden>That wasn't saved. Please try again.</p>
+      <p class="muted small">Your settings are visible only to you. The starting values are the recommended plan: 60% index funds, 5% per share, 20% per sector and 5% for radar ideas.</p>
+    </div>
+  </section>
+
+  <section id="rebalance" class="inv-sec" role="tabpanel" aria-labelledby="tab-rebalance" hidden>
+    <div class="card" id="best-card">
+      <h2>Recommended portfolio: the long-term best mix</h2>
+      <p class="lead" data-draw="ltLead" data-source="ltmix">—</p>
+      <div class="tablewrap">
+        <table class="tbl" data-source="ltmix" data-row-key="ticker">
+          <thead><tr><th data-field="name">Market</th><th data-field="jpm" class="num">J.P. Morgan</th><th data-field="vanguard" class="num">Vanguard</th><th data-field="gmo" class="num">GMO</th><th data-field="target_pct" class="num">Mix</th></tr></thead>
+          <tbody data-draw="ltRows"></tbody>
+        </table>
+      </div>
+      <p class="muted small">Expected returns a year. J.P. Morgan: 10–15 years, in A$, before inflation (30 Sep 2026). Vanguard: 10 years, in US$, before inflation, middle of its range (30 Sep 2026). GMO: 7 years, after inflation (31 Oct 2026). Each forecaster is compared only with itself (each market against its own US figure), so the different bases don’t matter. Links are in the Long-term forecasts dataset.</p>
+      <h3>Getting there from what you own</h3>
+      <p class="lead" data-draw="bestLead" data-source="bestpf chips">—</p>
+      <div class="tablewrap">
+        <table class="tbl" data-source="bestpf" data-row-key="ticker">
+          <thead><tr><th data-field="ticker">Holding</th><th data-field="now_pct" class="num">Now</th><th data-field="target_pct" class="num">Target</th><th data-field="change_aud" class="num">Change</th></tr></thead>
+          <tbody data-draw="bestRows"></tbody>
+        </table>
+      </div>
+      <h4>How it works</h4>
+      <ul class="bul">
+        <li>The core is three low-cost index funds that together hold thousands of companies worldwide: SPY (US), VEA (other developed markets) and VWO (emerging markets, including China and India). All three fit in the Webull DIY portfolio, so fortnightly auto-investing keeps the mix.</li>
+        <li>It starts from the world share market’s own split and leans toward the markets that J.P. Morgan, Vanguard and GMO expect to return most over the next 7–15 years. It uses the middle of the three views, so one outlier can’t drive it, and it never takes a market below 60% or above 140% of its world weight.</li>
+        <li>It adapts by itself: when a market falls, its expected return rises (you’re buying it cheaper), so its share edges up, and the reverse after a rally. It also moves when a forecaster publishes new numbers: Vanguard each quarter, GMO each month, J.P. Morgan each October.</li>
+        <li>Shares you own stay only if they still make the cut on the share rules, with a 5-point head start so near-ties don’t cause selling, at up to 3.5% each. New shares are separate, under Opportunities below.</li>
+        <li>The core is all shares and no bonds, because you chose an aggressive plan for 7+ years and keep an emergency fund. The forecasters see only a modest reward for shares over bonds right now, so expect big swings along the way.</li>
+      </ul>
+      <p class="muted small">Choose <b>Best portfolio</b> in the plan below to see every trade, with units and tax. Selling shares that have gained can create a tax bill; losses can offset gains. Long-term forecasts are often wrong, and these are rules applied to public data, not personal advice.</p>
+    </div>
+    <div class="card" id="opps-card">
+      <h2>Opportunities: shares to buy separately</h2>
+      <p class="lead" data-draw="oppLead" data-source="opps">—</p>
+      <div class="tablewrap">
+        <table class="tbl" data-source="opps" data-row-key="ticker">
+          <thead><tr><th data-field="ticker">Share</th><th data-field="score" class="num">Score</th><th data-field="pct" class="num">Size</th><th data-field="amount_aud" class="num">About</th></tr></thead>
+          <tbody data-draw="oppRows"></tbody>
+        </table>
+      </div>
+      <p class="muted small">Optional. The same ranking as the shares you keep: a score of 60 or more with a quality score of 6 or more, at most 4 shares and 20% per sector, and at most 35% of your money in shares. US listings: Webull (in or outside the DIY portfolio) or IBKR, your choice. ASX-listed shares are left out. Other markets: IBKR. Each share’s reasons and risks are on the Stock scores tab.</p>
+    </div>
+    <div class="card" id="mix-guide">
+      <h2>Choosing your mix</h2>
+      <p class="foryou" data-draw="mixAdvice" data-source="summary">—</p>
+      <h3>Is 60% in index funds too high?</h3>
+      <p>No. How aggressive a portfolio is depends on how much is in shares against safe money (cash, bonds, the offset), not on index funds against picked shares: an index fund is 100% shares. A 60/35/5 plan is already all shares. Moving more into single shares mostly adds the risk of one company letting you down, not extra expected return: across US shares since 1926, more than half did worse than one-month Treasury bills over their lifetime and about 4% of companies produced all of the market's net gain (Bessembinder, 2018), and in the S&amp;P SPIVA scorecards most active US large-cap funds trail the S&amp;P 500 over 10 years.</p>
+      <h3>Fortnightly payments</h3>
+      <ul class="bul">
+        <li>Normal split: about 60% to the index funds (SPY, VEA, VWO), 35% to single shares, 5% to radar ideas.</li>
+        <li>When you're over your share limit, send all new money to the index funds until they're back near target. That rebalances without selling, so there's no tax or trading cost.</li>
+        <li>Only invest money you won't need for 5+ years, after your emergency fund. Weigh lump sums against your home-loan offset (see How it works).</li>
+        <li>Put the three index funds in Webull's DIY portfolio and auto-invest each fortnight. Buy single shares less often, for example monthly, in Webull or IBKR. In IBKR, convert A$ to US$ in bigger lumps: each conversion costs 0.002%, at least US$2, and each US order about US$0.35–1.</li>
+      </ul>
+      <h3>Cover different sectors</h3>
+      <p>SPY, VEA and VWO together hold thousands of companies in every sector and region. For your own shares, the limits keep you spread out: no more than 3.5% in one share, 20% in one sector and 4 shares per sector. About 10–14 shares fills the 35%. ASX-listed shares are left out, as you asked.</p>
+      <h3>Three mixes</h3>
+      <div class="tablewrap">
+        <table class="tbl">
+          <thead><tr><th>Mix</th><th class="num">Index</th><th class="num">Shares</th><th class="num">Safe</th></tr></thead>
+          <tbody>
+            <tr><td class="wrap"><b>Aggressive</b><span class="muted block small">7+ years. <span data-draw="mixRiskA" data-source="mixtrack"></span></span></td><td class="num">60%</td><td class="num">35%</td><td class="num">0%*</td></tr>
+            <tr><td class="wrap"><b>Medium</b><span class="muted block small">6–7 years. <span data-draw="mixRiskM" data-source="mixtrack"></span></span></td><td class="num">65%</td><td class="num">15%</td><td class="num">20%</td></tr>
+            <tr><td class="wrap"><b>Safer</b><span class="muted block small">5–6 years. <span data-draw="mixRiskS" data-source="mixtrack"></span></span></td><td class="num">50%</td><td class="num">10%</td><td class="num">40%</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h3>How each mix would have done (real prices)</h3>
+      <p class="small" data-draw="mixTrackLead" data-source="mixtrack">—</p>
+      <div class="tablewrap">
+        <table class="tbl" data-source="mixtrack" data-row-key="key">
+          <thead><tr><th>Mix</th><th class="num">A yr</th><th class="num">Worst 12m</th><th class="num">Biggest fall</th></tr></thead>
+          <tbody data-draw="mixTrackRows"></tbody>
+        </table>
+      </div>
+      <div class="chart" data-draw="mixTrackChart" data-source="mixtrack" aria-label="Growth of A$10,000 in each mix"></div>
+      <p class="muted small">Longer history, US only (Vanguard model portfolios, 1926–2015): all shares about 10% a year with a worst year of −43% (1931); 80% shares/20% bonds 9.5% and −34.9%; 60/40 8.7% and −26.6%; 50/50 8.3% and −22.5%. The more in safe assets, the smaller the worst year and the lower the long-run return.</p>
+      <h3>What each mix might do next (forecast)</h3>
+      <p class="small" data-draw="outlookLead" data-source="outlook mixtrack">—</p>
+      <div class="chart" data-draw="outlookChart" data-source="outlook" aria-label="Likely range for A$10,000 over 10 years"></div>
+      <div class="tablewrap">
+        <table class="tbl" data-source="outlook" data-row-key="key">
+          <thead><tr><th>Mix</th><th class="num">A yr</th><th class="num">A$10k, 10 yrs</th></tr></thead>
+          <tbody data-draw="outlookRows"></tbody>
+        </table>
+      </div>
+      <p class="muted small">Pick a mix above the chart. Line: the middle forecast. Shaded band: 8 times in 10 the result should land inside it, if markets swing as they have since 2007. Expected returns are the long-term forecasters' (J.P. Morgan, Vanguard, GMO), before tax and fees, and before inflation; the range under each is lowest to highest forecaster. The offset part earns your home-loan rate, which is tax-free, so the safer mixes look a little worse here than they are after tax. A model, not a promise: real crashes come more often than a smooth model expects.</p>
+      <h3>The three portfolios, holding by holding</h3>
+      <p class="small muted">These are model portfolios built from cash: they ignore what you own, so they show what anyone would hold in each mix. They use this week's scores and the forecast split between SPY, VEA and VWO, with no head start for your own shares. Every holding is at least 2.5%, the smallest weighting a Webull DIY portfolio allows. Each row gives the reasons to buy and the reasons against. To move your own money towards one, use the Best portfolio card, which works from what you hold. If too few shares make the cut, the shares part comes out a little smaller and the rest goes to the index funds.</p>
+      <div class="mixd">
+        <h4>Aggressive: 7+ years</h4>
+        <p class="small" data-draw="mixLeadA" data-source="mixpf mixtrack">—</p>
+        <div class="tablewrap"><table class="tbl" data-source="mixpf" data-row-key="ticker"><thead><tr><th>Holding</th><th class="num">Target</th><th class="num">Per A$10k</th></tr></thead><tbody data-draw="mixRowsA"></tbody></table></div>
+        <ul class="bul small">
+          <li><b>Why 95–100% in shares:</b> since 1926 US shares averaged about 10.5% a year against 5.4% for bonds (Vanguard), and 7+ years usually gives time to recover from a big fall (see the track record above).</li>
+          <li><b>Why 60% in SPY, VEA and VWO:</b> most single stocks trail the market, so the core makes sure you own the few big winners. The three funds cover the US, other developed markets and emerging markets.</li>
+          <li><b>Why 35% in 10–14 shares:</b> enough room to back high-scoring companies, and at 2.5–3.5% each no single failure costs more than about 3.5% of your money.</li>
+          <li><b>Why only 5% for radar ideas:</b> short-term bets are mostly luck, so keep them small enough not to matter if they fail.</li>
+        </ul>
+        <h4>Medium: 6–7 years</h4>
+        <p class="small" data-draw="mixLeadM" data-source="mixpf mixtrack">—</p>
+        <div class="tablewrap"><table class="tbl" data-source="mixpf" data-row-key="ticker"><thead><tr><th>Holding</th><th class="num">Target</th><th class="num">Per A$10k</th></tr></thead><tbody data-draw="mixRowsM"></tbody></table></div>
+        <ul class="bul small">
+          <li><b>Why 20% safe money:</b> 6–7 years is about one full market cycle. The cushion softens a bad year, and you can move it into shares after a fall, which is cheap rebalancing.</li>
+          <li><b>Why the offset:</b> it saves your loan rate (about 6.7% on an average variable loan, Canstar), tax-free, with no risk and no currency swings. US bonds (BND) yield about 5.1% before tax (Vanguard, Nov 2026), so at a 32% tax rate they keep about 3.5%.</li>
+          <li><b>Why no US bonds:</b> in A$ they aren't safe money. BND fell 33% between January 2009 and April 2011 purely because the A$ rose (this app's price history). Safe money should be in A$.</li>
+          <li><b>Why 5 shares, one per sector:</b> keeps the stock-picking upside while one bad company costs no more than 3% of your money.</li>
+        </ul>
+        <h4>Safer: 5–6 years</h4>
+        <p class="small" data-draw="mixLeadS" data-source="mixpf mixtrack">—</p>
+        <div class="tablewrap"><table class="tbl" data-source="mixpf" data-row-key="ticker"><thead><tr><th>Holding</th><th class="num">Target</th><th class="num">Per A$10k</th></tr></thead><tbody data-draw="mixRowsS"></tbody></table></div>
+        <ul class="bul small">
+          <li><b>Why 40% safe money:</b> a crash in year 4 or 5 may not recover before you need the money, so a large part shouldn't be able to fall much.</li>
+          <li><b>Why still 60% in shares:</b> over 5–6 years cash alone barely beats inflation after tax, so growth assets still do the heavy lifting.</li>
+          <li><b>Why the steadiest shares:</b> only shares with a quality score of 7+ and a risk score of 6+ (strong profits, lower swings), which tend to fall less in bad years.</li>
+          <li><b>Plan the exit:</b> from about two years before you need the money, move each year's gains into the offset.</li>
+        </ul>
+      </div>
+      <h3>What today's facts say (December 2026)</h3>
+      <p class="small"><b>Today's markets, from this app:</b> <span data-draw="condLead" data-source="conditions">—</span></p>
+      <ul class="bul small">
+        <li><b>Safe money pays well again.</b> The RBA cash rate is 4.85% after five rises in 2026; its next decision is on 8 December, and CommBank, NAB and Westpac expect it to hold (ANZ expects a cut in 2027). Variable home loans average about 6.7%, the Australian 10-year bond yield is around 5% (a 15-year high of 5.40% in September), and US bonds (BND) yield about 5.1%. That's why the medium and safer mixes keep their safe money in the offset: it saves your loan rate tax-free, with no currency risk.</li>
+        <li><b>Big US tech is a large hidden bet.</b> The 10 biggest companies are about 39% of the S&amp;P 500, so SPY leans heavily on them, and AI-chip shares have been swinging (AMD fell 8% on 4 December). The forecast split puts less in SPY than its world weight, and the 20% sector limit stops your own shares piling into tech too.</li>
+        <li><b>Prices against earnings.</b> The S&amp;P 500 trades at 17.7 times forecast earnings, below its 5- and 10-year averages of 19.8 and 19.1 (FactSet, 5 Nov 2026), after earnings forecasts rose faster than prices. Emerging markets trade at about 8.7 against 17.4 for developed markets (MSCI, end of October), and shares outside the US are at their cheapest forward P/E in over 4 years (Janus Henderson). Cheap markets tend to return more over the following decade, though not reliably year to year; the long-term forecasts behind the SPY/VEA/VWO split already allow for this.</li>
+        <li><b>Leaving out the ASX:</b> VEA still holds some Australian companies, so you keep a little home exposure. The trade-offs: almost everything is in US dollars, so a rising A$ lowers your returns; you get no franking credits; each A$ to US$ conversion costs a fee; and US-listed funds and shares can face US estate tax for non-US persons above US$60k (the US–Australia tax treaty may reduce it).</li>
+        <li><b>Tax change from 1 July 2027:</b> the 50% capital-gains discount is replaced by indexing for inflation, with a 30% minimum tax on gains. Growth up to 30 June 2027 keeps the 50% discount. Rebalancing with new money rather than selling matters more after that date.</li>
+        <li><b>Evidence behind the splits:</b> most single shares do worse than cash over their life, and a few per cent of companies produce nearly all the market's gains (Bessembinder). Investors trailed their own funds by about 1.2 points a year by buying and selling at the wrong times (Morningstar). Checking once or twice a year and rebalancing when a part is 5 points off target works well (Vanguard).</li>
+      </ul>
+      <p class="muted small">Sources: RBA, CommBank and Canstar (rate outlook, loan rates), Trading Economics (bond yields), Vanguard (BND yield, fund fees, model portfolios 1926–2015), FactSet (S&amp;P 500 P/E), MSCI and Janus Henderson (valuations outside the US), ATO and Treasury (tax change), IRS (estate tax), Bessembinder (2018), S&amp;P SPIVA, Morningstar Mind the Gap. Track records: this app, from Yahoo Finance month-end prices. Figures change: check the Today tab for live readings.</p>
+      <p class="muted small">Index: index funds. Shares: single shares. Safe: the offset or a savings account. *Plus 5% in radar ideas. Falls are from real prices since 2007 (above). Five years is short for an all-shares portfolio: a crash in year 4 may not recover in time, so move toward the safer mix as the date you need the money gets closer. Set your index share and limits under My portfolio › Your plan settings. General information, not financial advice.</p>
+    </div>
+    <div class="card" id="rebalance-card">
+      <h2>Rebalance your portfolio (in Webull)</h2>
+      <p>Rebalancing brings your portfolio back to the plan. <b>Trim and spread</b> cuts anything above your limits and moves that money to the index fund and top-scored shares. <b>Best portfolio</b> lists every trade to reach the recommended mix above: it sells what isn't in it, index funds included, and buys the core funds. Shares from Opportunities are up to you. <b>New money only</b> sells nothing and shows how long fixing the mix would take. Every option uses only shares Webull can buy (the US, Hong Kong and China A-shares); shares only IBKR offers stay under Opportunities.</p>
+      <div class="seg" role="group" aria-label="Rebalance method">
+        <button class="rb-mode" type="button" data-mode="trim" aria-pressed="true">Trim and spread</button>
+        <button class="rb-mode" type="button" data-mode="fresh" aria-pressed="false">Best portfolio</button>
+        <button class="rb-mode" type="button" data-mode="newmoney" aria-pressed="false">New money only</button>
+      </div>
+      <div data-draw="rbSummary" data-source="rebalance summary">—</div>
+      <div class="tablewrap">
+        <table class="tbl" data-source="rebalance" data-row-key="ticker">
+          <thead><tr><th data-field="action">Action</th><th data-field="ticker">Share</th><th data-field="amount_aud" class="num">Amount</th><th data-field="units" class="num hide-sm">Approx. units</th><th data-field="weight_now" class="num">Weight now</th><th data-field="weight_after" class="num">After</th><th data-field="via" class="hide-sm">In</th><th data-field="why">Why</th><th data-field="tax" class="hide-sm">Tax note</th></tr></thead>
+          <tbody data-draw="rbRows"></tbody>
+        </table>
+      </div>
+      <h4>Your order list, step by step</h4>
+      <div data-draw="rbOrders" data-source="rebalance">—</div>
+      <p class="muted small">The plan never sells your index funds (SPY, VT, EMXC, DHHF) to buy single shares. Unit counts are estimates at the latest price; your broker shows the exact amount before you confirm. Tax estimates use your tax rate from Settings and the 50% CGT discount (which still applies to sales before 1 July 2027), and are a guide only. From that date the discount only covers growth up to 30 June 2027, and later growth is taxed on its after-inflation part with a 30% minimum.</p>
+    </div>
+    <div class="grid2">
+      <div class="card" id="snapshot-card">
+        <h2>1. Save a "before" snapshot</h2>
+        <p>Save your holdings exactly as they are now, before you place any trades. Every snapshot is kept in the history below.</p>
+        <label class="block">Note (optional) <input id="snap-note" type="text" maxlength="200" placeholder="e.g. Trimming Nvidia to 5%"></label>
+        <button class="btn" type="button" id="snap-btn">Save snapshot now</button>
+        <p id="snap-ok" class="ok" hidden>Snapshot saved. It appears in your history below.</p>
+        <p id="snap-err" class="err" hidden>That wasn't saved. Please try again.</p>
+        <p id="snap-wait" class="muted" hidden>Your holdings are still loading. Try again in a moment.</p>
+      </div>
+      <div class="card" id="howto-card">
+        <h2>2. Place the trades yourself</h2>
+        <ol class="steps">
+          <li>Do the sells first, so the cash is there for the buys.</li>
+          <li>US shares: use a limit order near the current price during US market hours (about 1:30am–8am Sydney time in summer). ASX: 10am–4pm Sydney time.</li>
+          <li>Enter the A$ amount or the units shown. Webull and IBKR both allow fractions of US shares and ETFs; other markets trade in whole units.</li>
+          <li>Shares marked IBKR: move money into IBKR first (it takes 1–2 business days), then buy there.</li>
+          <li>Follow the order list above: it shows the units and the price to expect for each trade.</li>
+          <li>Come back here: step 3 ticks off each trade once your broker shows it, and holdings and weights update by themselves.</li>
+        </ol>
+        <p class="muted small">The dashboard never places trades. Every order is yours to confirm in your broker's app.</p>
+      </div>
+    </div>
+    <div class="card" id="progress-card">
+      <h2>3. Check your progress</h2>
+      <p class="lead" data-draw="rbProgLead" data-source="rbtrack">—</p>
+      <div class="tablewrap">
+        <table class="tbl" data-source="rbtrack" data-row-key="key">
+          <thead><tr><th data-field="ticker">Trade</th><th data-field="planned_units" class="num">Planned units</th><th data-field="moved" class="num">Done so far</th><th data-field="status">Status</th></tr></thead>
+          <tbody data-draw="rbProgRows"></tbody>
+        </table>
+      </div>
+      <p class="muted small">Your holdings update each weekday morning (Claude reads them from Webull and IBKR), so trades tick off by themselves the next morning. IBKR and Webull trades tick off the same way.</p>
+    </div>
+    <div class="card" id="history-card">
+      <h2>History of your portfolio</h2>
+      <p class="muted small">Snapshots you saved, plus an automatic one each Saturday. Tap one to compare it with your portfolio now.</p>
+      <div class="tablewrap">
+        <table class="tbl" data-source="history" data-row-key="id">
+          <thead><tr><th data-field="at">Saved</th><th data-field="kind">Type</th><th data-field="total_aud" class="num">Value</th><th data-field="core_pct" class="num">Index funds</th><th data-field="biggest">Largest</th><th data-field="note">Note</th></tr></thead>
+          <tbody data-draw="histRows"></tbody>
+        </table>
+      </div>
+      <div data-draw="histDetail" data-source="history holdings">—</div>
+    </div>
+  </section>
+
+  <section id="sim" class="inv-sec" role="tabpanel" aria-labelledby="tab-sim" hidden>
+    <div class="card" id="sim-input">
+      <h2>Portfolio simulator</h2>
+      <p class="small">Pick a mix, or type your own, to see its score, what it could be worth after 3, 5, 7 and 10 years, and how it would have done in past crashes.</p>
+      <div data-draw="simForm"></div>
+      <div data-draw="simMix" data-source="simulate">—</div>
+    </div>
+    <div class="card" id="sim-score">
+      <h2>Score</h2>
+      <div data-draw="simScore" data-source="simulate">—</div>
+      <details class="small muted"><summary>How the score works</summary>
+        <p>Four parts, each out of 10. <b>Spread</b> (20%): how much is in broad index funds, and how big the largest single share is. <b>Concentration</b> (25%): chip companies against your limit (counting what's inside funds), AI hardware held as single shares, and near-twins. <b>Quality of the shares</b> (20%): their average score, less up to 2 points for each share below the plan's bar (a score under 60 or quality under 6), in proportion to how far below: a share at 59 costs 0.2, one at 50 the full 2. <b>Return for the risk</b> (35%): the middle forecast, how much the mix swings, and its worst stress test. A higher score means a sounder mix for the risk it takes, not a higher return: a steady mix can outscore an aggressive one while growing less. These weights are the dashboard's own judgement, not an industry standard.</p>
+      </details>
+    </div>
+    <div class="card" id="sim-advice">
+      <h2>How to improve this mix</h2>
+      <div data-draw="simAdvice" data-source="simulate">—</div>
+    </div>
+    <div class="card" id="sim-range">
+      <h2>What it could be worth</h2>
+      <div data-draw="simRange" data-source="simulate">—</div>
+    </div>
+    <div class="card" id="sim-stress">
+      <h2>Stress tests</h2>
+      <div class="tablewrap">
+        <table class="tbl" data-source="simulate">
+          <thead><tr><th>Scenario</th><th class="num">Change</th><th class="num">A$</th></tr></thead>
+          <tbody data-draw="simStress"></tbody>
+        </table>
+      </div>
+      <p class="muted small">Funds use their actual A$ returns over each period. Single shares are estimated as their beta times their market's move, so a share that fell much more than its market (as chip shares often do) is understated in the past crashes; the chip-crash test covers that.</p>
+    </div>
+    <details class="card small muted"><summary>How the simulator works</summary>
+      <p>Expected returns come from J.P. Morgan, Vanguard and GMO (the middle of the three), the same as the forecast section. A single share is expected to earn the cash rate plus its beta times its market's extra return, so no share is assumed to beat its market. Swings come from the funds' monthly A$ prices since 2007 (how SPY, VEA, VWO and BND move together) plus each share's own swings over 2 years of weekly prices. A share's beta (how much it moves with its market) is measured over those 2 years and then adjusted a third of the way towards 1, the usual correction for noisy betas, and never taken below 0.3, so no share is treated as a hedge against a crash. The range comes from 3,000 simulated paths of monthly returns, with your monthly addition. It's a model of what's likely, not a prediction: real markets have worse crashes than a model like this expects, which is why the stress tests are there.</p>
+    </details>
+  </section>
+  <section id="news" class="inv-sec" role="tabpanel" aria-labelledby="tab-news" hidden>
+    <div class="controls">
+      <label>Region <select class="dash-select" id="f-reg" aria-label="Region"><option value="">All regions</option><option value="Australia">Australia</option><option value="United States">United States</option><option value="Asia">Asia</option><option value="China">China</option><option value="Japan">Japan</option><option value="India">India</option><option value="Europe">Europe</option><option value="Coming up">Coming up</option></select></label>
+    </div>
+    <p class="muted small">Each item is a summary in plain words with a link to the original article. Sources come from several outlets and regions, and good and bad news are listed together.</p>
+    <div class="newsgrid" data-draw="newsList" data-source="news">—</div>
+  </section>
+
+  <section id="money" class="inv-sec" role="tabpanel" aria-labelledby="tab-money" hidden>
+    <div class="card" id="money-import">
+      <h2>Upload your transactions</h2>
+      <p>Once a month, in the Frollo app: <b>Settings › Export my data</b>. Frollo emails you a CSV of the last 12 months across your linked accounts. Save it to Files, then choose it here (works on your iPhone).</p>
+      <label class="block">Frollo CSV file <input id="frollo-file" type="file" accept=".csv,text/csv"></label>
+      <p id="frollo-msg" class="small muted" aria-live="polite"></p>
+      <details class="small muted"><summary>What happens to the file</summary>
+        <p>It's read in your browser, compressed, and sent through the same restricted route as the Save buttons to your private GitHub repository, where it's merged with what's already saved. Overlapping uploads never double count: a transaction already saved (same date, amount, description and account) isn't added again, while genuine repeats, like two identical coffees on one day, are kept. Older months stay when a new export no longer covers them, so the history keeps growing. Pending transactions are included as they stand, but kept apart: they can change when they post (a fuel or hotel hold, for example), so each new upload replaces them instead of adding to them, and they're never counted twice. The locked page carries your transactions encrypted with your passphrase, like everything else on it.</p>
+        <p>Transfers between your own accounts aren't spending, so they're left out in two ways: rows Frollo labels or words as transfers (credit-card repayments included, since the card purchases already count), and any money-out matched by the same amount arriving in another of your accounts within 3 days. Home-loan repayments still count as a need. Payments to Webull, IBKR and bullion dealers count as investing.</p>
+      </details>
+    </div>
+    <div class="card" id="money-months">
+      <h2>This month and the last 3</h2>
+      <div data-draw="txMonths" data-source="spending">—</div>
+    </div>
+    <div class="card" id="money-tx">
+      <h2>What your transactions say</h2>
+      <div data-draw="txLead" data-source="spending">—</div>
+      <div class="chart" data-draw="txChart" data-source="spending"></div>
+    </div>
+    <div class="card" id="money-trends">
+      <h2>Category trends</h2>
+      <div class="tablewrap">
+        <table class="tbl" data-source="spending" data-row-key="cat">
+          <thead><tr><th>Category</th><th class="num">3-mo avg</th><th class="num">12-mo avg</th></tr></thead>
+          <tbody data-draw="txCats"></tbody>
+        </table>
+      </div>
+      <p class="muted small">Full calendar months only. Arrows compare the 3-month average with the 12-month one; refunds reduce a category.</p>
+    </div>
+    <div class="card" id="money-recurring">
+      <h2>Regular payments and subscriptions</h2>
+      <div class="tablewrap">
+        <table class="tbl" data-source="spending" data-row-key="name">
+          <thead><tr><th>Payment</th><th class="num">Usually</th><th class="num">A year</th></tr></thead>
+          <tbody data-draw="txRecurring"></tbody>
+        </table>
+      </div>
+      <p class="muted small">Places that charged you in at least 3 of the last 6 months at a similar amount (within 25%). Everyday spending like groceries, eating out and fuel is left out.</p>
+    </div>
+    <div class="card" id="money-places">
+      <h2>Where the money goes</h2>
+      <div class="tablewrap">
+        <table class="tbl" data-source="spending" data-row-key="name">
+          <thead><tr><th>Place</th><th class="num">12 months</th><th class="num">Times</th></tr></thead>
+          <tbody data-draw="txPlaces"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card" id="money-invested">
+      <h2>What you've put into investments</h2>
+      <div class="tablewrap">
+        <table class="tbl" data-source="spending" data-row-key="where">
+          <thead><tr><th>Where</th><th class="num">12 months</th><th class="num">A month</th></tr></thead>
+          <tbody data-draw="txInvest"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card" id="money-search">
+      <h2>Search your transactions</h2>
+      <div data-draw="txList" data-source="spending">—</div>
+    </div>
+    <div class="card" id="money-summary">
+      <h2>Where your pay goes</h2>
+      <p class="lead" data-draw="moneyLead" data-source="moneyplan">—</p>
+      <div data-draw="moneyBars" data-source="moneyplan"></div>
+      <p class="muted small">The guide is the 50/30/20 rule: about 50% of take-home pay on needs, 30% on wants and at least 20% saved, invested or used to pay down debt. Home-loan repayments count as needs. It's a starting point, not a law: with a home loan in Sydney, needs above 50% are common, and then wants are where to find the room.</p>
+    </div>
+    <div class="card" id="money-cats">
+      <h2>Spending by category</h2>
+      <div class="tablewrap">
+        <table class="tbl" data-source="moneyplan" data-row-key="cat">
+          <thead><tr><th>Category</th><th class="num">A month</th><th class="num">Suggested limit</th></tr></thead>
+          <tbody data-draw="moneyCats"></tbody>
+        </table>
+      </div>
+      <p class="muted small">Suggested limits apply to wants: if they're over 30% of take-home, each wants category is scaled back by the same share to bring the total to 30%. Pick the ones that matter least to you to cut first.</p>
+    </div>
+    <div class="card" id="money-ladder">
+      <h2>Your next dollar: where it does most</h2>
+      <p class="small">In order. Move down the list once a step is done, or split between steps 2–4 by how soon you'll need the money.</p>
+      <div class="tablewrap">
+        <table class="tbl" data-source="moneyplan" data-row-key="step">
+          <thead><tr><th>Step</th><th>What it earns</th></tr></thead>
+          <tbody data-draw="moneyLadder"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card" id="money-super">
+      <h2>Salary sacrifice</h2>
+      <p data-draw="moneySuper" data-source="moneyplan">—</p>
+      <p class="muted small">2026–27 tax rates (ATO): nil to A$18,200, 15% to A$45,000, 30% to A$135,000, 37% to A$190,000, 45% above, plus the 2% Medicare levy. Concessional cap A$32,500 from 1 July 2026. Ask your employer's payroll to set up salary sacrifice; it's taken before tax each pay.</p>
+    </div>
+    <div class="card" id="money-gold">
+      <h2>Your gold (ABC Bullion)</h2>
+      <div data-draw="moneyGold" data-source="goldtrack moneyplan markethist goldhist">—</div>
+    </div>
+    <div class="card" id="money-settings">
+      <h2>Your pay and balances</h2>
+      <form id="money-form" class="form">
+        <label>Salary a year, before tax (A$, excluding super) <input id="m-gross" type="number" min="0" step="1000" inputmode="decimal"></label>
+        <label>You're paid each <select id="m-freq"><option value="week">week</option><option value="fortnight">fortnight</option><option value="month">month</option></select></label>
+        <label>Take-home pay each pay (A$) <input id="m-take" type="number" min="0" step="10" inputmode="decimal"></label>
+        <label>Home-loan repayment each pay (A$) <input id="m-repay" type="number" min="0" step="10" inputmode="decimal"></label>
+        <label>Home-loan balance (A$, optional) <input id="m-loanbal" type="number" min="0" step="1000" inputmode="decimal"></label>
+        <label>Offset balance (A$) <input id="m-offset" type="number" min="0" step="100" inputmode="decimal"></label>
+        <label>Other savings (A$) <input id="m-savings" type="number" min="0" step="100" inputmode="decimal"></label>
+        <label>Employer super a year (A$, blank = from your AMP account) <input id="m-employer" type="number" min="0" step="100" inputmode="decimal"></label>
+        <label>Salary sacrifice now, each pay (A$) <input id="m-sac" type="number" min="0" step="10" inputmode="decimal"></label>
+        <label>Other essentials a month (A$, if no transactions uploaded) <input id="m-needs" type="number" min="0" step="50" inputmode="decimal"></label>
+        <label>Wants a month (A$, if no transactions uploaded) <input id="m-wants" type="number" min="0" step="50" inputmode="decimal"></label>
+        <label>Gold bought each week (A$) <input id="m-gold" type="number" min="0" step="5" inputmode="decimal"></label>
+        <label>Grams of gold your ABC account shows (optional, for the exact value) <input id="m-goldg" type="number" min="0" step="0.001" inputmode="decimal"></label>
+        <label>Emergency fund target (months of essentials) <input id="m-emerg" type="number" min="0" max="24" step="1"></label>
+        <label>Show transactions from (leave empty for all) <input id="m-from" type="date"></label>
+        <label>Account your pay goes into (as named in Frollo) <input id="m-payacct" type="text" maxlength="60" placeholder="Smart Access"></label>
+        <label>Your wife’s name as it appears on her transfers <input id="m-partner" type="text" maxlength="60" autocomplete="off"></label>
+        <label>Count her transfers as salary from <input id="m-pfrom" type="date"></label>
+        <button class="btn" type="submit">Save</button>
+      </form>
+      <p id="money-ok" class="ok" hidden>Saved. The plan has been recalculated.</p>
+      <p id="money-err" class="err" hidden>That wasn't saved. Please try again.</p>
+      <p class="muted small">Visible only to you, kept in your private repository. Your home-loan rate and fortnightly investing amount come from My portfolio › Your plan settings. General information, not financial advice.</p>
+    </div>
+  </section>
+
+  <section id="super" class="inv-sec" role="tabpanel" aria-labelledby="tab-super" hidden>
+    <div class="card" id="super-yours" data-draw="superYours" data-source="super superfees">—</div>
+    <div class="card" id="super-verdict">
+      <h2>Which super is best? What the data says</h2>
+      <p><b>There's no single best fund: it depends on how much risk you take, and you take the most.</b> Your option is 100% overseas shares, which has been the strongest-returning kind of option over the past decade. Ranked on 10-year returns with fees, the like-for-like options are close together: AMP International Share Index 13.75% a year (to Sep 2026), Aware Super International Shares 12.45% and Australian Retirement Trust International Shares Index 12.09% (Finder, Dec 2026). The periods differ slightly, so treat a 1-point gap as a tie.</p>
+      <p><b>Fees:</b> about A$230 a year on A$50k for your plan, against A$162 (Aware) and A$192 (ART) for the cheapest comparable index options, and an industry average of A$425 (Chant West). Moving would save roughly A$40–70 a year at A$50k, or A$60–100 at your balance: real, but small next to a 1-point difference in returns either way.</p>
+      <p><b>By type:</b> highest 10-year returns among diversified options went to all-shares and high-growth funds (Vision Super Just Shares 11.8%, UniSuper High Growth 10.8%); the best balanced/default options returned about 8–9% (Hostplus Balanced 8.9%); the cheapest option at A$50k is AustralianSuper Indexed Diversified (A$132). A self-managed fund (SMSF) costs a median of about A$4,500 a year to run, over 5% of a A$77k balance, so it doesn't suit this balance.</p>
+      <p><b>Verdict on this data:</b> your fund and option are already near the top of their category, so switching funds is unlikely to make much difference. The bigger gains are in the next card. If you want the lowest cost for the same kind of option, Aware Super International Shares has the best combination of 10-year return and fees in this list. In APRA's 2026 performance test, 1 of 50 default (MySuper) products and 11 of 141 platform options failed, 3 of them from N.M. Superannuation, the AMP trustee. Single-sector options like yours aren't tested, so the 10-year returns above are the best check.</p>
+    </div>
+    <div class="card" id="super-actions">
+      <h2>What would make the biggest difference</h2>
+      <ul class="bul">
+        <li><b>Nominate beneficiaries.</b> Your account has none, so AMP must pay your super to your estate, which can be slow and can be contested. A binding nomination (for example to your wife) avoids that. You can do it under Beneficiaries in AMP online.</li>
+        <li><b>Check your insurance.</b> You have no life, disability (TPD) or income-protection cover in super. With a home loan, consider whether you have cover elsewhere. Cover inside super is paid from your balance and usually costs less after tax; cover outside super can be broader. Compare quotes before deciding.</li>
+        <li><b>Use your contributions cap.</b> The concessional (before-tax) cap is A$32,500 for 2026–27 (ATO). Your employer pays about A$820 a fortnight, about A$21,300 a year, leaving roughly A$11,000 of room. Contributions are taxed 15% in super instead of your marginal rate (plus 2% Medicare: 30% on A$45k–135k, 37% to A$190k, 45% above), so each A$1,000 salary-sacrificed saves about A$170–320 of tax (less if your income plus contributions is over A$250k, where an extra 15% applies). With under A$500k in super you can also use unused caps from the past 5 years; ATO online services shows your exact amount. The catch: money in super is locked until at least 60, so weigh it against your offset.</li>
+        <li><b>Mind the currency.</b> Your super and your share portfolio are both almost entirely in unhedged overseas shares, so a rising A$ cuts both at once. Funds with more of their overseas shares hedged did best in 2025–26 (Chant West). Putting part of your super into a hedged international-shares option would spread that risk.</li>
+      </ul>
+    </div>
+    <div class="card" id="super-checklist">
+      <h2>Before you switch any super fund</h2>
+      <ul class="bul">
+        <li>Check your insurance. Rolling your super over closes the old account and its life and disability cover, so arrange new cover first.</li>
+        <li>Give your employer the new fund's details so your contributions go to the right place.</li>
+        <li>Roll over through myGov (ATO online services) to avoid paperwork.</li>
+        <li>Your money is out of the market for a few days during the transfer.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="how" class="inv-sec" role="tabpanel" aria-labelledby="tab-how" hidden>
+    <div class="card" id="how-score">
+      <h2>How the score works</h2>
+      <p>Every share is scored by the same rules, so a familiar name gets no head start. Each part is scored out of 10 and weighted:</p>
+      <div class="tablewrap">
+        <table class="tbl">
+          <thead><tr><th>Part</th><th class="num">Weight</th><th>What it measures</th></tr></thead>
+          <tbody>
+            <tr><td>Quality</td><td class="num">25%</td><td class="wrap">Return on equity and operating margin, minus points for heavy debt (except banks).</td></tr>
+            <tr><td>Growth</td><td class="num">20%</td><td class="wrap">Analysts' revenue growth forecast for the next three years.</td></tr>
+            <tr><td>Value</td><td class="num">20%</td><td class="wrap">Forward P/E, and P/E compared with growth (so fast growers aren't punished unfairly).</td></tr>
+            <tr><td>Momentum</td><td class="num">15%</td><td class="wrap">Share price change over 12 months. Very large run-ups score slightly lower, to avoid chasing.</td></tr>
+            <tr><td>News and analysts</td><td class="num">10%</td><td class="wrap">Tone of the latest company news, plus a point up or down for the analysts' average target.</td></tr>
+            <tr><td>Risk</td><td class="num">10%</td><td class="wrap">Volatility (beta), with a point off for emerging markets.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="muted small">When a share has no figures for a part (say, no growth forecast), that part is left out and the others count for more, so missing data never counts as bad results. A share with figures for fewer than 4 of the 5 figure-based parts is marked low data and isn't picked automatically. A company making a loss scores low on value.</p>
+    </div>
+    <div class="card" id="how-strategy">
+      <h2>The strategy</h2>
+      <ul class="bul">
+        <li>Goal: grow your wealth over 7+ years. Every dollar is in shares, with no bonds and no borrowing. That is the aggressive part.</li>
+        <li>Mix: 60% in a global index fund (the core), up to 35% in top-scored single shares from any market, and up to 5% in radar ideas. You can change these in Settings.</li>
+        <li>Why most of it is in an index fund: over 10+ years, most professional stock pickers end up behind the index after fees. The core makes sure you get the market's return; the picks and radar ideas are your chance to beat it.</li>
+        <li>Core funds: SPY (US), VEA (other developed markets, Australia included) and VWO (emerging markets), held in Webull's DIY portfolio with $0 brokerage. Single shares bought in IBKR cost about US$0.35–1 an order (tiered US$0.0035 a share, at least US$0.35; fixed US$0.005, at least US$1), plus 0.002% (at least US$2) to convert A$ to US$. No ASX-listed funds or shares: you chose to leave the ASX out. US-listed funds mean currency swings, no franking credits, a fee on each A$ to US$ conversion, and possible US estate tax above US$60k.</li>
+        <li>Limits: no single share above 5% of the portfolio, and no sector above 20%. Single shares and sector funds count toward these limits; index funds don't.</li>
+        <li>Invest every fortnight, whatever the market is doing. A dip in a quality share is a buying window, never a reason to panic-sell.</li>
+        <li>Review any share whose score drops below 45 or that gets bad news. Don't sell just because the price fell.</li>
+        <li>Never sell index funds to buy single shares.</li>
+        <li>No margin, options or CFDs. If either account allows margin, keep its cash balance at or above zero so you never borrow.</li>
+        <li>Where to buy: index funds in Webull's DIY portfolio, where the rebalancing happens. Single shares in Webull or IBKR for the US, Hong Kong and China A-shares; IBKR only for other markets (Europe, the UK, Japan, Korea, Taiwan, India, Canada and more). Holdings in both accounts count as one portfolio.</li>
+        <li>Each year, check the track record below. If the picks keep trailing the index, move more into the index fund.</li>
+      </ul>
+    </div>
+    <div class="grid2">
+      <div class="card" id="how-before">
+        <h2>Investing or paying off the home loan?</h2>
+        <p>With an emergency fund in place, money you invest can stay invested through a bad year. If you have a home loan with an offset account:</p>
+        <p class="foryou" data-draw="loanBox" data-source="settings offset">—</p>
+        <div class="tablewrap" hidden>
+          <table class="tbl" data-source="offset" data-row-key="key">
+            <thead><tr><th>Forecaster (world shares)</th><th class="num hide-sm">Before tax</th><th class="num">After tax</th><th class="num">vs offset</th></tr></thead>
+            <tbody data-draw="offsetRows"></tbody>
+          </table>
+        </div>
+        <p class="muted small">The forecasts are J.P. Morgan's, Vanguard's and GMO's long-term figures for world shares, the same ones behind the recommended mix. Assumes about 2% a year arrives as dividends (taxed at your full rate) and the rest as growth, taxed under the capital gains rules that start on 1 July 2027: the cost base rises with inflation (taken as 2.5%) and the gain above that is taxed at your rate, at least 30% plus Medicare levy. Growth up to 30 June 2027 keeps the 50% discount, which this leaves out, so it slightly overstates the tax. Franking credits, fees and the timing of tax are left out. Long-term forecasts are often wrong, and shares can fall 30–50% in a bad year; an offset can't. A common approach: keep investing the fortnightly amount, and weigh any lump sum, such as a bonus or tax refund, against the offset. General information, not financial advice.</p>
+      </div>
+      <div class="card" id="how-track">
+        <h2>Track record of the scores</h2>
+        <p class="muted small">Each Saturday the five top-rated shares are recorded at that day's price. This shows how they have done since, against VT, a global index fund.</p>
+        <div class="tablewrap">
+          <table class="tbl" data-source="trackrec" data-row-key="id">
+            <thead><tr><th data-field="week">Week</th><th data-field="picks">Top 5 then</th><th data-field="picks_ret" class="num">Picks</th><th data-field="bench_ret" class="num">Index</th><th data-field="diff" class="num">Difference</th></tr></thead>
+            <tbody data-draw="trackRows"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <div class="card" id="how-sources">
+      <h2>Where the numbers come from</h2>
+      <ul class="bul">
+        <li>Your Webull and IBKR holdings and cash: read (read-only) by a short Claude task each weekday morning, Tuesday to Saturday, and saved in your private GitHub repository.</li>
+        <li>Prices everywhere: Yahoo Finance, at the last close, refreshed at each run; press Refresh now for the latest.</li>
+        <li>Company figures (profitability, growth forecasts, valuation, volatility, analyst views): Yahoo Finance, refreshed every Saturday (the first figures came from StockAnalysis). Each share links to its page.</li>
+        <li>Daily brief and news: summarised from the linked articles every weekday morning.</li>
+        <li>Radar: Yahoo Finance's US lists and the biggest moves on 17 markets abroad, followed by the news behind each move.</li>
+        <li>Super: Finder (AMP returns) and SuperGuide (AMP fees and Chant West rankings).</li>
+        <li>Market levels: Yahoo Finance daily prices (50- and 200-day averages, 52-week highs and lows). Market history: Yahoo Finance monthly prices since each fund began, refreshed monthly.</li>
+        <li>Market conditions: Yahoo Finance daily closes for the fear gauge (VIX), US bond yields, the US dollar index, the A$, gold, oil and copper, each morning.</li>
+        <li>Coming up: Yahoo Finance company calendars (results dates, analysts' earnings forecasts and dividend dates), refreshed every Saturday.</li>
+        <li>Everything runs on GitHub on a schedule, for free; this page is a locked copy that only your passphrase opens.</li>
+        <li>Not used: Alpha Vantage. Its news feed needs a paid plan, and the free key allows only 25 requests a day.</li>
+      </ul>
+      <p class="muted">Honest limits: no score can predict the market, and most professional fund managers trail the index over 10 years. This tool keeps you diversified and disciplined; it can't promise returns. It is general information, not personal financial advice.</p>
+    </div>
+    <div class="card" id="how-health">
+      <h2>Data health</h2>
+      <p class="muted small">When each part of the dashboard last updated. Out of date means older than its usual refresh; Problem means the last attempt failed. Everything here comes from free sources, which sometimes break for a day.</p>
+      <div class="tablewrap">
+        <table class="tbl">
+          <thead><tr><th>Data</th><th class="num">Updated</th><th>State</th></tr></thead>
+          <tbody data-draw="healthRows"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</div>
+<div id="sheet" class="sheet inv" hidden data-draw="sheet" data-source="scores stocks fundtrack markethist mixpf bestpf pricehist"></div>
+<script src="calcs.js"></script>
+<script src="views.js"></script>
+<script>dashStart();</script>
+</body>
+</html>
